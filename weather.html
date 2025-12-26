@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        *{
+            margin: 0px;
+            padding: 0px;
+            font-family: sans-serif;
+            box-sizing: border-box;
+        }
+        body{
+            display:flex;
+            justify-content: center;
+            align-items:center;
+            background:black;
+        }
+        .card{
+            border-radius: 25px;
+            width: 330px;
+            height: auto;
+            padding-bottom: 10px;
+            margin:5px;
+            background: linear-gradient(135deg,#00feba,#5b548a);
+            text-align:center;          
+        }
+        .search{
+            display:flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .search-bar{
+            display: flex;
+            align-items: center;
+            background: rgba(196, 16, 97, 0.2);
+            padding: 6px 8px;
+            border-radius: 50px;
+            width: 280px;
+        }
+        .search-bar input{
+            border: none;
+            outline: none;
+            background: transparent;
+            color: white;
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+        .search-bar button{
+            border: none;
+            outline: none;
+            background: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .weather_image{
+            width:170px;
+            margin-top:3px;
+        }
+        .weather-icon h1{
+            font-size: 50px;
+            font-weight: 300px;
+        }
+        .weather-icon h2{
+            font-size: 25px;
+            font-weight: 400px;
+            margin-top: 5px;
+        }
+        .details{
+            color:white;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding: 0px 20px;
+            margin-top: 30px;
+            display:none;
+        }
+        .col{
+            display:flex;
+            align-items:center;
+            text-align:left;
+        }
+        .col img{
+            width: 30px;
+            margin-right:10px;
+        }
+        .weather{
+            display:none;
+            color:white;
+        }
+        .humidity, .wind{
+            font-size:15px;
+            margin-top:-3px;
+        }
+        .error{
+            text-align:left;
+            margin-left:40px;
+            font-size:10px;
+            color:rgb(186, 12, 12);
+            display:none;
+        }
+    </style>
+    
+</head>
+<body>
+    <div class="card">
+        <div class="search">
+            <div class="search-bar">
+                <input type="text" placeholder="Enter City Name">
+                <button>
+                    <img src="./images/search.png" height="15px">
+                </button>
+            </div>
+        </div>
+        <div class="error">
+            <p><span>*</span>Invalid City Name</p>
+        </div>
+        <div class="weather">
+            <img src="./images/rain.png" class="weather_image">
+            <h1 id="temp">22°C</h1>
+            <h2 id="city">Warangal</h2>
+        </div>
+        <div class="details">
+            <div class="col">
+                <img src="./images/humidity.png">
+                <div>
+                    <p id="humidity">50%</p>
+                    <p>Humidity</p>
+                </div>
+            </div>
+            <div class="col">
+                <img src="./images/wind.png">
+                <div>
+                    <p id="wind">15 km/h</p>
+                    <p>Wind Speed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let apiKey = "bf9df89bee1db41ef71062ea9c7d613d";
+        let apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+        let search_box = document.querySelector(".search input")
+        let search_btn = document.querySelector(".search button")
+        let weatherimg_ele = document.querySelector(".weather_image")
+
+        async function weatherCondition(city){
+            let response = await fetch(apiUrl + city + `&appid=${apiKey}`)
+            if(response.status==404){
+                document.querySelector(".error").style.display='block'
+                document.querySelector(".weather").style.display='none'
+                document.querySelector(".details").style.display='none'
+                return 
+            }
+            else{}
+
+            data = await response.json()
+            console.log(data)
+
+            let city_ele = document.getElementById("city")
+            city_ele.innerHTML = data.name
+
+            let temp_ele = document.getElementById("temp")
+            temp_ele.innerHTML = Math.round(data.main.temp) + "°C"
+
+            let humidity_ele = document.getElementById("humidity")
+            humidity_ele.innerHTML = data.main.humidity + "%"
+
+            let wind_ele = document.getElementById("wind")
+            wind_ele.innerHTML = data.wind.speed + " km/h"
+
+            if(data.weather[0].main == "Clouds"){
+                weatherimg_ele.src = "images/clouds.png"
+            }
+            else if(data.weather[0].main == "Clear"){
+                weatherimg_ele.src = "images/clear.png"
+            }
+            else if(data.weather[0].main == "Rain"){
+                weatherimg_ele.src = "images/rain.png"
+            }
+            else if(data.weather[0].main == "Drizzle"){
+                weatherimg_ele.src = "images/drizzle.png"
+            }
+            else if(data.weather[0].main == "Mist"){
+                weatherimg_ele.src = "images/mist.png"
+            }
+            document.querySelector('.weather').style.display='block'
+            document.querySelector(".error").style.display='none'
+            document.querySelector(".details").style.display='flex'
+        }
+
+        search_btn.addEventListener("click",()=>{
+            weatherCondition(search_box.value)
+        })
+    </script>
+</body>
+</html>
